@@ -14,9 +14,9 @@ Can we build a reliable, reproducible workflow for preparing data, running a pre
 
 Scientific workload	ESM-2 + CYP2C19 VAMP-seq
 
-Current milestone	Release 1 — Data Engineering & Model Execution
+## Release 1 — Data Engineering & Model Execution
 
-## What we have demonstrated
+### What we have demonstrated
 
 From the code and execution output:
 
@@ -27,10 +27,26 @@ From the code and execution output:
 - The residue-count assertion passed, and all final embedding values were finite.
 - Each embedding remained aligned with its variant identifier and experimental score in the current run.
 
-What we have not yet demonstrated
-- Full dataset validation: Only 10 variants were processed. We haven't established how many of the 8,149 records are valid, unsupported or require special handling.
-- Reusable data pipeline: We haven't implemented a PyTorch Dataset, DataLoader or custom collate function.
-- Reproducibility: The execution succeeded, but we haven't verified repeatability across runs, environments or batch sizes.
+## Release 2 -  Training, Evaluation and Reproducibility
+
+### Results
+
+The epoch-17 model had an MAE of 0.235030 across 1,212 held-out variants. That means its guesses missed the lab measurements by about 0.235 score units on average. Its Spearman score was 0.425516. The model’s ranking had some agreement with the lab ranking, with plenty of variants still out of order.
+
+Training repeats. A seed is the number that controls the shuffle, like putting the same deck of cards in a different order.
+Shuffle seed	Best epoch	Validation MAE	Spearman
+42	17	0.207250	0.470168
+43	12	0.207786	0.462763
+44	9	0.207622	0.460681
+
+The average error changed by only 0.000536 from best to worst. The best stopping point moved from epoch 9 to 17. Across these three runs, the shuffle affected when the model did best more than how well it did.
+
+Where it missed. For the lowest-scoring quarter of test variants, the model guessed 0.296162 too high on average. Four of its five biggest individual misses went in the other direction. The largest was variant #2789, where the lab measured 0.671 and the model guessed −0.677.
+
+
+## Current Milestone: Release 3 — Performance Benchmarking
+
+## What we have not yet demonstrated
 - Scientific predictive value: ESM-2 generated embeddings, but we haven't established whether they contain enough information to predict experimental CYP2C19 abundance.
 - Model training: No prediction head, loss function, optimizer or training loop has been implemented.
 - Artifact persistence: Embeddings were generated and inspected, but not yet saved as reusable, versioned artifacts.

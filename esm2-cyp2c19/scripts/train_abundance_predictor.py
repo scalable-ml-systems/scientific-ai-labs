@@ -24,6 +24,7 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--run-dir", type=Path, default=SPLIT_CSV.parent)
     parser.add_argument("--track-mlflow", action="store_true")
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     if not args.track_mlflow:
@@ -59,7 +60,7 @@ def train(args: argparse.Namespace, parser: argparse.ArgumentParser, tracker=Non
     args.run_dir.mkdir(parents=True, exist_ok=True)
 
     torch.set_num_threads(2)
-    torch.manual_seed(42)
+    torch.manual_seed(args.seed)
 
     split_assignments = pd.read_csv(SPLIT_CSV)
     embedding_metadata = pd.read_csv(
@@ -148,7 +149,7 @@ def train(args: argparse.Namespace, parser: argparse.ArgumentParser, tracker=Non
             "learning_rate": optimizer.param_groups[0]["lr"],
             "loss": type(loss_function).__name__,
             "batch_size": train_loader.batch_size,
-            "seed": 42,
+            "seed": args.seed,
             "start_epoch": start_epoch,
             "target_epoch": args.epochs,
             "resumed": args.resume,
