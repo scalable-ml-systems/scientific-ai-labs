@@ -34,15 +34,35 @@ From the code and execution output:
 The epoch-17 model had an MAE of 0.235030 across 1,212 held-out variants. That means its guesses missed the lab measurements by about 0.235 score units on average. Its Spearman score was 0.425516. The model’s ranking had some agreement with the lab ranking, with plenty of variants still out of order.
 
 Training repeats. A seed is the number that controls the shuffle, like putting the same deck of cards in a different order.
-Shuffle seed	Best epoch	Validation MAE	Spearman
-42	17	0.207250	0.470168
-43	12	0.207786	0.462763
-44	9	0.207622	0.460681
+
+| Shuffle seed | Best epoch | Validation MAE | Spearman |
+|---|---:|---:|---:|
+| 42 | 17 | 0.207250 | 0.470168 |
+| 43 | 12 | 0.207786 | 0.462763 |
+| 44 | 9 | 0.207622 | 0.460681 |
+
+### Error Analysis
 
 The average error changed by only 0.000536 from best to worst. The best stopping point moved from epoch 9 to 17. Across these three runs, the shuffle affected when the model did best more than how well it did.
 
 Where it missed. For the lowest-scoring quarter of test variants, the model guessed 0.296162 too high on average. Four of its five biggest individual misses went in the other direction. The largest was variant #2789, where the lab measured 0.671 and the model guessed −0.677.
 
+### Model choice and reproduction
+
+We kept the original epoch-17 model. Its validation MAE was 0.207250,
+compared with 0.242707 for the training-median baseline, 0.213173 after
+one more epoch of head training, and 0.439114 after fine-tuning the
+last ESM-2 block.
+
+To reproduce the held-out results, run this from `esm2-cyp2c19/` on the
+GPU machine with the project environment active:
+
+```bash
+python -m scripts.report_abundance_evaluation
+```
+
+The evaluator writes the individual predictions to
+`outputs/cyp2c19_abundance/release2_test_predictions.csv`.
 
 ## Current Milestone: Release 3 — Performance Benchmarking
 
